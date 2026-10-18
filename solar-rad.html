@@ -260,7 +260,7 @@ footer{border-top:1px solid var(--border);padding-top:13px;margin-top:26px;displ
         </div>
         <div class="srow">
           <div class="shdr"><span class="sname">커버 유리 두께 (mm)</span><span class="sval" id="covV">0.5 mm</span></div>
-          <input type="range" id="cover" min="0" max="5" step="0.1" value="0.5" oninput="update()">
+          <input type="range" id="cover" min="0" max="5" step="0.01" value="0.5" oninput="update()">
         </div>
         <div class="srow">
           <div class="shdr"><span class="sname">임무 기간 (년)</span><span class="sval" id="durV">5 yr</span></div>
@@ -274,7 +274,6 @@ footer{border-top:1px solid var(--border);padding-top:13px;margin-top:26px;displ
       </div>
     </div>
 
-```
 <div class="panel">
   <div class="ph"><div class="phdot" style="background:var(--accent2)"></div><div class="phtxt">계산 파라미터 (실시간)</div></div>
   <div class="pb">
@@ -282,7 +281,7 @@ footer{border-top:1px solid var(--border);padding-top:13px;margin-top:26px;displ
       <div class="calc-params-title">NRL Tada 모델 입력값 — 현재 레이어 구조 기반</div>
       <div class="cp-row"><span class="cp-label">유효 손상계수 Cx_eff</span><span><span class="cp-value" id="cp-cx">—</span><span class="cp-note">(두께 가중 평균)</span></span></div>
       <div class="cp-row"><span class="cp-label">유효 임계 플럭스 Φ₀_eff</span><span><span class="cp-value" id="cp-phi0">—</span><span class="cp-note">(기하 가중 평균, 추정)</span></span></div>
-      <div class="cp-row"><span class="cp-label">커버유리 감쇠율 (λ=1.2mm)</span><span><span class="cp-value" id="cp-atten">—</span><span class="cp-note">exp(−t/λ)</span></span></div>
+      <div class="cp-row"><span class="cp-label">커버유리 투과율 (λ=1.2mm)</span><span><span class="cp-value" id="cp-atten">—</span><span class="cp-note">exp(−t/λ)</span></span></div>
       <div class="cp-row"><span class="cp-label">셀 도달 연간 플럭스</span><span><span class="cp-value" id="cp-fluxyr">—</span><span class="cp-note">p⁺/cm²/yr</span></span></div>
       <div class="cp-row"><span class="cp-label">누적 플럭스 Φ</span><span><span class="cp-value" id="cp-phi">—</span><span class="cp-note">p⁺/cm²</span></span></div>
       <div class="cp-row"><span class="cp-label">log₁₀(1 + Φ/Φ₀_eff)</span><span><span class="cp-value" id="cp-lograt">—</span><span class="cp-note">× Cx_eff = 손실률 (Φ≪Φ₀면 ≈0)</span></span></div>
@@ -302,8 +301,6 @@ footer{border-top:1px solid var(--border);padding-top:13px;margin-top:26px;displ
     <div style="font-size:11px;color:var(--dim);margin-top:6px">막대 = 상대적 손상도. "레이어 구조 편집" 탭에서 층 추가/삭제/순서 변경 가능.</div>
   </div>
 </div>
-```
-
   </div>
 
   <div>
@@ -322,7 +319,6 @@ footer{border-top:1px solid var(--border);padding-top:13px;margin-top:26px;displ
       </div>
     </div>
 
-```
 <div class="g4" style="margin-bottom:12px">
   <div class="mc"><div class="mcl">EOL Pmax 잔존</div><div class="mcv" id="m-eol">—</div><div class="mcu">% of Pmax₀</div></div>
   <div class="mc"><div class="mcl">EOL Pmax</div><div class="mcv" id="m-pmax">—</div><div class="mcu">W/m²</div></div>
@@ -336,8 +332,6 @@ footer{border-top:1px solid var(--border);padding-top:13px;margin-top:26px;displ
     <div class="chart-wrap"><canvas id="eolChart"></canvas></div>
   </div>
 </div>
-```
-
   </div>
 </div>
 
@@ -445,6 +439,13 @@ footer{border-top:1px solid var(--border);padding-top:13px;margin-top:26px;displ
     <div class="panel">
       <div class="ph"><div class="phdot"></div><div class="phtxt">커버 유리 두께 최적화</div></div>
       <div class="pb">
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px">
+          <label style="font-size:12px;color:var(--muted)">가로축 범위</label>
+          <select id="cover-xmax" onchange="drawEolCharts()" style="width:auto;padding:4px 24px 4px 8px">
+            <option value="1" selected>0–1 mm (실제 CIC 범위)</option>
+            <option value="5">0–5 mm</option>
+          </select>
+        </div>
         <div class="chart-wrap"><canvas id="coverChart"></canvas></div>
       </div>
     </div>
@@ -687,7 +688,7 @@ footer{border-top:1px solid var(--border);padding-top:13px;margin-top:26px;displ
           <th style="padding:7px 10px;font-family:var(--mono);font-size:11px;text-align:left;color:var(--accent)">설명</th>
         </tr></thead>
         <tbody>
-          <tr><td style="padding:7px 10px;font-weight:700">커버유리 두께</td><td style="padding:7px 10px;font-size:13px">지수 감쇠 모델(λ=1.2mm) 적용. 0.5mm → 감쇠율 ≈65%, 3mm → ≈9%. 두께 증가 시 질량 패널티와 트레이드오프 필요. 통신위성 일반적 사양: 0.5–1.0mm 세리아 유리.</td></tr>
+          <tr><td style="padding:7px 10px;font-weight:700">커버유리 두께</td><td style="padding:7px 10px;font-size:13px">지수 감쇠 모델(λ=1.2mm) 적용. 0.5mm → 투과율 ≈66%, 3mm → 투과율 ≈8%. 두께 증가 시 질량 패널티와 트레이드오프 필요. 참조 표준 두께는 200 μm(8 mil).</td></tr>
           <tr style="background:var(--bg2)"><td style="padding:7px 10px;font-weight:700">태양 활동 조건</td><td style="padding:7px 10px;font-size:13px"><b>극소기(Solar Minimum):</b> GCR(은하우주선) 플럭스 최대. 저에너지 차폐 어려움. <b>극대기(Solar Maximum):</b> SPE(태양 입자 이벤트) 위험 최대. 단기 대량 손상 가능. 설계 시 두 조건의 최악값 포락(Envelope) 사용 권장.</td></tr>
           <tr><td style="padding:7px 10px;font-weight:700">페로브스카이트 자기회복</td><td style="padding:7px 10px;font-size:13px">Lang et al. (2020, Joule): 68MeV 양성자 조사 후 상온 암실 조건에서 이온 이동(Ion Migration) 기반 격자 재배열로 Pmax의 최대 80%까지 회복 확인. 슬라이더 값 = 회복 계수(0=완전 비회복 / 0.8=최대회복). <b>실측 없이 0.3 이상 설정 시 과대 추정 위험.</b></td></tr>
           <tr style="background:var(--bg2)"><td style="padding:7px 10px;font-weight:700">Grade 기준</td><td style="padding:7px 10px;font-size:13px">A(≥80%): ECSS-E-ST-20-08C 충족. B(65–80%): 전력 마진 보완 필요. C(50–65%): 임무 재설계 검토. D(&lt;50%): 소재/궤도 변경 필수.</td></tr>
@@ -737,7 +738,7 @@ footer{border-top:1px solid var(--border);padding-top:13px;margin-top:26px;displ
         </tr></thead>
         <tbody>
           <tr><td style="padding:7px 10px;font-weight:700">Pmax 잔존율 표</td><td style="padding:7px 10px;font-size:13px">◄ 표시된 행이 설정된 임무 기간. Grade가 C 이하이면 패널 면적·배터리 용량 재설계 검토. Φ/Φ₀ ≪ 1인 연도는 로그항이 0에 가까워 Pmax ≈ Pmax₀가 유지됩니다.</td></tr>
-          <tr style="background:var(--bg2)"><td style="padding:7px 10px;font-weight:700">커버유리 최적화 곡선</td><td style="padding:7px 10px;font-size:13px">두께 0–5mm 범위에서 EOL Pmax 변화. 수확체감(Diminishing Return) 지점(곡선 기울기 감소점)이 최적 두께. 통상 0.5–1.5mm에서 최대 효과. 두께 증가에 따른 위성 질량 예산(Mass Budget) 제약 병행 검토 필수.</td></tr>
+          <tr style="background:var(--bg2)"><td style="padding:7px 10px;font-weight:700">커버유리 최적화 곡선</td><td style="padding:7px 10px;font-size:13px">두께에 따른 EOL Pmax 변화. Φ ≫ Φ₀ 구간에서는 두께에 대해 거의 직선으로 오르며(기울기 = Cx_eff/(λ·ln10) per mm), 셀 도달 플루언스가 Φ₀_eff에 가까워지는 두께(GEO 15년 기본 구조 약 4 mm)부터 포화한다. 따라서 곡선 모양으로 최적점을 찾기보다 추가 질량당 출력 이득(W/kg)을 어레이 비출력과 비교해 정한다.</td></tr>
           <tr><td style="padding:7px 10px;font-weight:700">PCE₀ ↔ Pmax₀ 연동</td><td style="padding:7px 10px;font-size:13px">AM0 = 1,367 W/m². PCE₀(%) 입력 시 Pmax₀ = PCE₀ × 13.67 자동 산출. 페로브스카이트/CIGS 2단자 탠덤 인증 기록(2025): PCE₀ ≈ 25.5% → Pmax₀ ≈ 349 W/m². 실제 비행 부품은 모듈 손실 고려, 개발 단계에서는 보수적 추정(0.85× 감산) 권장.</td></tr>
         </tbody>
       </table>
@@ -1515,6 +1516,20 @@ function getPervFraction(){
 // ════════════════════════════════════════════════════════════════
 // update() — Tab1 메인 계산
 // ════════════════════════════════════════════════════════════════
+// 커버 글라스 두께 단일 소스: 슬라이더(mm) ↔ 레이어(μm) 양방향 동기화 (커버 레이어 1개 가정)
+function getCoverLayer(){
+  return layers.find(l => MAT_DB[l.matKey] && MAT_DB[l.matKey].role === '커버유리');
+}
+function syncCoverFromSlider(){
+  const cl = getCoverLayer(); if(!cl) return;
+  cl.thick = parseFloat(document.getElementById('cover').value) * 1000;   // mm → μm
+}
+function syncSliderFromCover(){
+  const cl = getCoverLayer(), sl = document.getElementById('cover');
+  if(!cl || !sl) return;
+  sl.value = Math.min(5, cl.thick / 1000);                                // μm → mm
+}
+
 // PostHog throttle: 마지막 호출 후 2초 이내 재호출은 무시
 let _phLastFired = 0;
 function update(){
@@ -1536,7 +1551,8 @@ function update(){
   const heal   = parseFloat(document.getElementById('heal').value);
   const pmax0  = parseFloat(document.getElementById('pmax0')?.value) || 349;
 
-  document.getElementById('covV').textContent  = cover.toFixed(1)+' mm';
+  document.getElementById('covV').textContent  = cover.toFixed(2)+' mm ('+(cover*1000).toFixed(0)+' μm)';
+  syncCoverFromSlider();
   document.getElementById('durV').textContent  = dur.toFixed(1)+' yr';
   document.getElementById('healV').textContent = heal.toFixed(2);
 
@@ -1786,8 +1802,17 @@ function buildStructPreview(){
 function addLayer(){ layers.push({id:nextId++, matKey:'ito', thick:0.1}); buildLayerEditor(); update(); }
 function removeLayer(id){ if(layers.length<=1){alert('최소 1개 층이 필요합니다.');return;} layers=layers.filter(l=>l.id!==id); buildLayerEditor(); update(); }
 function moveLayer(id,dir){ const i=layers.findIndex(l=>l.id===id),j=i+dir; if(j<0||j>=layers.length)return; [layers[i],layers[j]]=[layers[j],layers[i]]; buildLayerEditor(); update(); }
-function onMatChange(id,matKey){ const l=layers.find(l=>l.id===id); if(l)l.matKey=matKey; buildLayerEditor(); update(); }
-function updateLayerField(id,field,val){ const l=layers.find(l=>l.id===id); if(l)l[field]=parseFloat(val)||0; buildStructPreview(); updateLayerParams(); update(); }
+function onMatChange(id,matKey){
+  const l=layers.find(l=>l.id===id); if(l)l.matKey=matKey;
+  if(MAT_DB[matKey] && MAT_DB[matKey].role==='커버유리') syncSliderFromCover();
+  buildLayerEditor(); update();
+}
+function updateLayerField(id,field,val){
+  const l=layers.find(l=>l.id===id);
+  if(l) l[field]=parseFloat(val)||0;
+  if(l && field==='thick' && MAT_DB[l.matKey] && MAT_DB[l.matKey].role==='커버유리') syncSliderFromCover();
+  buildStructPreview(); updateLayerParams(); update();
+}
 
 let dragId=null;
 function dragStart(id){dragId=id; document.getElementById('lr-'+id).classList.add('dragging');}
@@ -1842,8 +1867,9 @@ function drawEolCharts(){
     }
   }
 
+  const xmax = parseFloat(document.getElementById('cover-xmax')?.value) || 1;
   const coverPts = [];
-  for(let t=0; t<=5; t+=0.1){
+  for(let t=0; t<=xmax+1e-9; t+=xmax/100){
     const a2 = Math.exp(-t/1.2);
     const fy2 = orb.fluxYr * smod * a2;
     const p2 = applyHeal(pmaxDeg(fy2*dur, cx, phi0), healCorr) * 100;
@@ -1851,7 +1877,7 @@ function drawEolCharts(){
   }
   const cel = document.getElementById('coverChart');
   if(!cel) return;
-  if(coverChart_){ coverChart_.data.datasets[0].data=coverPts; coverChart_.update('none'); }
+  if(coverChart_){ coverChart_.data.datasets[0].data=coverPts; coverChart_.options.scales.x.max=xmax; coverChart_.update('none'); }
   else{
     coverChart_ = new Chart(cel, {
       type:'line',
@@ -1859,7 +1885,7 @@ function drawEolCharts(){
       options:{responsive:true,maintainAspectRatio:false,animation:false,
         plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`EOL Pmax = ${c.parsed.y.toFixed(0)} W/m²`}}},
         scales:{
-          x:{type:'linear',min:0,max:5,title:{display:true,text:'커버유리 두께 (mm)',color:'#3a5070',font:{size:12}},grid:{color:'rgba(0,0,0,.07)'},ticks:{color:'#3a5070',font:{size:11}}},
+          x:{type:'linear',min:0,max:xmax,title:{display:true,text:'커버유리 두께 (mm)',color:'#3a5070',font:{size:12}},grid:{color:'rgba(0,0,0,.07)'},ticks:{color:'#3a5070',font:{size:11}}},
           y:{title:{display:true,text:'EOL Pmax (W/m²)',color:'#3a5070',font:{size:12}},grid:{color:'rgba(0,0,0,.07)'},ticks:{color:'#3a5070',font:{size:11}}}
         }
       }
@@ -2247,7 +2273,7 @@ function exportXLSX() {
     ['Parameter', 'Value', 'Unit/Note'],
     ['Cx_eff (두께 가중 평균)',   cx.toFixed(6),          '무차원'],
     ['Φ₀_eff (기하 가중 평균)',   phi0.toExponential(3),  'p⁺/cm²'],
-    ['커버유리 감쇠율 (λ=1.2mm)', (atten*100).toFixed(2), '%'],
+    ['커버유리 투과율 (λ=1.2mm)', (atten*100).toFixed(2), '%'],
     ['셀 도달 연간 플럭스',       fluxYr.toExponential(3),'p⁺/cm²/yr'],
     ['임무 전체 누적 플럭스 Φ',   totalFlux.toExponential(3), 'p⁺/cm²'],
     ['log₁₀(1+Φ/Φ₀)', Math.log10(1 + totalFlux/phi0).toFixed(4), ''],

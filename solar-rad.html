@@ -323,7 +323,7 @@ footer{border-top:1px solid var(--border);padding-top:13px;margin-top:26px;displ
   <div class="mc"><div class="mcl">EOL Pmax 잔존</div><div class="mcv" id="m-eol">—</div><div class="mcu">% of Pmax₀</div></div>
   <div class="mc"><div class="mcl">EOL Pmax</div><div class="mcv" id="m-pmax">—</div><div class="mcu">W/m²</div></div>
   <div class="mc"><div class="mcl">총 양성자 플럭스</div><div class="mcv" id="m-flux">—</div><div class="mcu">p⁺/cm²</div></div>
-  <div class="mc"><div class="mcl">GaAs 기준 1MeV e⁻ 등가</div><div class="mcv" id="m-eqfl">—</div><div class="mcu">e⁻/cm² (×580)</div></div>
+  <div class="mc"><div class="mcl">GaAs 기준 1MeV e⁻ 등가</div><div class="mcv" id="m-eqfl" style="font-size:13px">—</div><div class="mcu">e⁻/cm² (×890~1,470, 열화 수준 의존 · NASA NTRS 19910020927)</div></div>
 </div>
 
 <div class="panel">
@@ -765,7 +765,7 @@ footer{border-top:1px solid var(--border);padding-top:13px;margin-top:26px;displ
         </tr></thead>
         <tbody>
           <tr><td style="padding:7px 10px;font-weight:700;color:#1a52c8">포획대 양성자<br>(Van Allen)</td><td style="padding:7px 10px;font-size:13px">NIEL(비이온화 에너지 손실) → 격자 변위 결함 → 소수 캐리어 수명(τ) 감소 → Jsc·Voc 동시 열화. 0.1–300 MeV 에너지 범위. 수십 MeV 이상이 완전 관통(Fully Penetrating) 조건.</td><td style="padding:7px 10px;font-size:13px">커버유리 효과 큼. 수 MeV 이하는 mm 두께로 완전 차단 가능.</td></tr>
-          <tr style="background:var(--bg2)"><td style="padding:7px 10px;font-weight:700;color:#0d8a5e">포획대 전자</td><td style="padding:7px 10px;font-size:13px">양성자보다 NIEL 낮음(1/30 수준). MEO에서 지배적. 전자 1MeV 등가 플럭스(Equivalent Fluence)로 양성자와 통합 환산(GaAs 기준 등가계수 ≈580).</td><td style="padding:7px 10px;font-size:13px">커버유리 효과 매우 큼. 1MeV 전자는 수 mm Al로 완전 차단.</td></tr>
+          <tr style="background:var(--bg2)"><td style="padding:7px 10px;font-weight:700;color:#0d8a5e">포획대 전자</td><td style="padding:7px 10px;font-size:13px">양성자보다 NIEL 낮음(1/30 수준). MEO에서 지배적. 전자 1MeV 등가 플럭스(Equivalent Fluence)로 양성자와 통합 환산(GaAs 기준 10 MeV 양성자 1개 ≈ 1 MeV 전자 890~1,470개, Pmax 잔존율·셀 구조에 따라 변동. NASA NTRS 19910020927 Table 3).</td><td style="padding:7px 10px;font-size:13px">커버유리 효과 매우 큼. 1MeV 전자는 수 mm Al로 완전 차단.</td></tr>
           <tr><td style="padding:7px 10px;font-weight:700;color:#8b2fc9">GCR 중이온</td><td style="padding:7px 10px;font-size:13px">수백 MeV/u. 높은 LET(Linear Energy Transfer) → SEE(단입자 현상) + TID(총이온화선량). 태양전지 직접 손상보다 전력계통 반도체 소자(MPPT, 배터리 컨트롤러) SEE 유발이 더 심각.</td><td style="padding:7px 10px;font-size:13px">차폐 실효성 낮음. 심우주·GEO에서 주의.</td></tr>
           <tr style="background:var(--bg2)"><td style="padding:7px 10px;font-weight:700;color:#b86e00">SPE 양성자<br>(태양 폭풍)</td><td style="padding:7px 10px;font-size:13px">수일 내 평시 수년치 플럭스 누적 가능. 1989년 10월 이벤트: GEO에서 단일 이벤트로 ~10¹¹ p⁺/cm². 페로브스카이트 자기회복 특성이 SPE 후 회복에 유리할 수 있으나 실측 데이터 부족.</td><td style="padding:7px 10px;font-size:13px">LEO 저경사 지자기 차폐로 일부 방어. 극궤도·GEO는 취약.</td></tr>
         </tbody>
@@ -1569,14 +1569,15 @@ function update(){
   const deg = pmaxDeg(totalFlux, cx, phi0);
   const eolPct = applyHeal(deg, healCorr) * 100;
   const eolPmax = pmax0 * eolPct / 100;
-  const eqFlux = totalFlux * 580;
+  // [FIX] 단일 상수 580 폐기 → GaAs 실측 범위 890~1,470 (NASA NTRS 19910020927, Table 3)
+  const eqFluxLo = totalFlux * 890, eqFluxHi = totalFlux * 1470;
   const logRat = Math.log10(1 + totalFlux / phi0);   // 식의 로그항 그대로 (Φ=0이면 0)
   const phiRatio = totalFlux / phi0;
 
   document.getElementById('m-eol').textContent  = eolPct.toFixed(1)+'%';
   document.getElementById('m-pmax').textContent  = eolPmax.toFixed(0);
   document.getElementById('m-flux').textContent  = fmtSci(totalFlux);
-  document.getElementById('m-eqfl').textContent  = fmtSci(eqFlux);
+  document.getElementById('m-eqfl').textContent  = fmtSci(eqFluxLo) + ' ~ ' + fmtSci(eqFluxHi);
 
   document.getElementById('cp-cx').textContent       = cx.toFixed(5);
   document.getElementById('cp-phi0').textContent     = fmtSci(phi0);
@@ -2284,7 +2285,7 @@ function exportXLSX() {
     ['EOL Pmax 잔존율',  eolPct.toFixed(2) + '%'],
     ['EOL Pmax',         (pmax0 * eolPct / 100).toFixed(1) + ' W/m²'],
     ['Grade',            'Grade ' + grade],
-    ['GaAs 기준 1MeV e⁻ 등가 플럭스', (totalFlux*580).toExponential(3) + ' e⁻/cm²'],
+    ['GaAs 기준 1MeV e⁻ 등가 플럭스 (×890~1,470)', (totalFlux*890).toExponential(3) + ' ~ ' + (totalFlux*1470).toExponential(3) + ' e⁻/cm²'],
     ['판정 기준',        'ECSS-E-ST-20-08C (Grade A: EOL ≥ 80%)'],
   ];
   const wsAssess = XLSX.utils.aoa_to_sheet(assessData);
